@@ -13,7 +13,7 @@ import (
 func credentialOption() (option.ClientOption, error) {
 	path := os.Getenv("GOOGLE_APPLICATION_CREDENTIALS")
 	if path != "" {
-		return option.WithCredentialsFile(path), nil
+		return option.WithAuthCredentialsFile(option.ServiceAccount, path), nil
 	}
 	// Fall back to Application Default Credentials
 	return nil, nil
