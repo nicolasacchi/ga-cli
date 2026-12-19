@@ -4,8 +4,6 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var version = "dev"
-
 var rootCmd = &cobra.Command{
 	Use:   "ga-cli",
 	Short: "Google Analytics 4 CLI",
@@ -13,7 +11,6 @@ var rootCmd = &cobra.Command{
 }
 
 func SetVersion(v string) {
-	version = v
 	rootCmd.Version = v
 }
 

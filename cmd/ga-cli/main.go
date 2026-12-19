@@ -28,5 +28,9 @@ func exitCode(err error) int {
 	if errors.As(err, &gerr) {
 		return cierrors.ExitCodeFor(gerr.Code, "")
 	}
+	var coded interface{ ExitCode() int }
+	if errors.As(err, &coded) {
+		return coded.ExitCode()
+	}
 	return 1
 }

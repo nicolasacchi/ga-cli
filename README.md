@@ -33,7 +33,7 @@ make install
 
 Uses the standard Google Cloud credential chain:
 
-1. `GOOGLE_APPLICATION_CREDENTIALS` environment variable (service account JSON key)
+1. `GOOGLE_APPLICATION_CREDENTIALS` environment variable (JSON credentials file; the `type` field must be `service_account`, `authorized_user`, `impersonated_service_account` or `external_account`, otherwise the CLI exits 3)
 2. Application Default Credentials (`gcloud auth application-default login`)
 
 The service account needs **Viewer** role on the GA4 property.
