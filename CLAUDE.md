@@ -6,7 +6,7 @@ Go CLI for Google Analytics 4. Single binary, JSON output, service account auth.
 
 ## Authentication
 
-1. `GOOGLE_APPLICATION_CREDENTIALS` env var — path to service account JSON key file
+1. `GOOGLE_APPLICATION_CREDENTIALS` env var — path to a JSON credentials file (type read from its "type" field: service_account, authorized_user, impersonated_service_account, external_account; anything else exits 3)
 2. Falls back to Application Default Credentials (`gcloud auth application-default login`)
 
 Service account needs **Viewer** role on the GA4 property.
