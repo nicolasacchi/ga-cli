@@ -9,7 +9,7 @@ import (
 	"github.com/nicolasacchi/ga-cli/internal/auth"
 	"github.com/nicolasacchi/ga-cli/internal/output"
 	"github.com/spf13/cobra"
-	"google.golang.org/api/analyticsdata/v1beta"
+	analyticsdata "google.golang.org/api/analyticsdata/v1beta"
 )
 
 var (
