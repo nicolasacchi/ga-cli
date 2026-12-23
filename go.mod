@@ -6,7 +6,7 @@ go 1.27.0
 retract [v0.1.0, v0.2.2]
 
 require (
-	github.com/nicolasacchi/clicore v0.1.7
+	github.com/nicolasacchi/clicore v0.1.11
 	github.com/spf13/cobra v1.10.2
 	google.golang.org/api v0.319.0
 )

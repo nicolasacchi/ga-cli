@@ -17,7 +17,8 @@ go install github.com/nicolasacchi/ga-cli/cmd/ga-cli@latest
 Download the binary for your platform from [Releases](https://github.com/nicolasacchi/ga-cli/releases).
 
 ```bash
-curl -L https://github.com/nicolasacchi/ga-cli/releases/latest/download/ga-cli_Linux_x86_64.tar.gz | tar xz
+V=$(curl -fsSL https://api.github.com/repos/nicolasacchi/ga-cli/releases/latest | grep -o '"tag_name": *"[^"]*"' | cut -d'"' -f4)
+curl -fsSL "https://github.com/nicolasacchi/ga-cli/releases/download/${V}/ga-cli_${V#v}_linux_amd64.tar.gz" | tar -xz ga-cli
 mv ga-cli ~/.local/bin/
 ```
 
