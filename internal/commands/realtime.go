@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/nicolasacchi/ga-cli/internal/auth"
 	"github.com/nicolasacchi/ga-cli/internal/output"
 	"github.com/spf13/cobra"
 	analyticsdata "google.golang.org/api/analyticsdata/v1beta"
@@ -22,8 +21,11 @@ var realtimeCmd = &cobra.Command{
 	Short: "Run a realtime report",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := checkNotNegative("limit", realtimeLimit); err != nil {
+			return err
+		}
 		ctx := context.Background()
-		svc, err := auth.NewAnalyticsDataService(ctx)
+		svc, err := newDataService(ctx)
 		if err != nil {
 			return err
 		}
@@ -32,6 +34,11 @@ var realtimeCmd = &cobra.Command{
 
 		req := &analyticsdata.RunRealtimeReportRequest{
 			Limit: realtimeLimit,
+		}
+		if req.Limit == 0 {
+			// Without a limit the API stops at 10,000 rows. A realtime report
+			// has no offset, so one full request is all there is.
+			req.Limit = maxRowsPerRequest
 		}
 
 		if realtimeMetrics != "" {
@@ -56,6 +63,9 @@ var realtimeCmd = &cobra.Command{
 			return err
 		}
 
+		if n := int64(len(resp.Rows)); n < resp.RowCount {
+			note("showing %d of %d rows; raise --limit (0: all)", n, resp.RowCount)
+		}
 		return output.PrintJSON(flattenRealtimeReport(resp))
 	},
 }
@@ -95,5 +105,5 @@ func flattenRealtimeReport(resp *analyticsdata.RunRealtimeReportResponse) map[st
 func init() {
 	realtimeCmd.Flags().StringVar(&realtimeDimensions, "dimensions", "", "Comma-separated dimensions")
 	realtimeCmd.Flags().StringVar(&realtimeMetrics, "metrics", "", "Comma-separated metrics (default: activeUsers)")
-	realtimeCmd.Flags().Int64Var(&realtimeLimit, "limit", 100, "Max rows to return")
+	realtimeCmd.Flags().Int64Var(&realtimeLimit, "limit", 100, "Max rows to return (0: all)")
 }

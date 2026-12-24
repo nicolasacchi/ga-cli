@@ -3,19 +3,32 @@ package commands
 import (
 	"context"
 	"fmt"
+	"strings"
 
-	"github.com/nicolasacchi/ga-cli/internal/auth"
 	"github.com/nicolasacchi/ga-cli/internal/output"
 	"github.com/spf13/cobra"
 )
 
+var (
+	metadataSearch string
+	metadataNames  bool
+)
+
+// metadataMatches reports whether term is in one of the texts, in any case.
+func metadataMatches(term string, texts ...string) bool {
+	return strings.Contains(strings.ToLower(strings.Join(texts, "\n")), strings.ToLower(term))
+}
+
 var metadataCmd = &cobra.Command{
 	Use:   "metadata <property-id>",
 	Short: "List available dimensions and metrics for a property",
-	Args:  cobra.ExactArgs(1),
+	Long: "List available dimensions and metrics for a property.\n" +
+		"The full answer is long: --search keeps the entries that contain a text in their\n" +
+		"names, description or category, and --names prints only the API names.",
+	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		ctx := context.Background()
-		svc, err := auth.NewAnalyticsDataService(ctx)
+		svc, err := newDataService(ctx)
 		if err != nil {
 			return err
 		}
@@ -40,8 +53,12 @@ var metadataCmd = &cobra.Command{
 			Type        string `json:"type"`
 		}
 
-		var dims []dimInfo
+		dims, dimNames := []dimInfo{}, []string{}
 		for _, d := range resp.Dimensions {
+			if !metadataMatches(metadataSearch, d.ApiName, d.UiName, d.Description, d.Category) {
+				continue
+			}
+			dimNames = append(dimNames, d.ApiName)
 			dims = append(dims, dimInfo{
 				APIName:     d.ApiName,
 				UIName:      d.UiName,
@@ -50,8 +67,12 @@ var metadataCmd = &cobra.Command{
 			})
 		}
 
-		var metrics []metricInfo
+		metrics, metricNames := []metricInfo{}, []string{}
 		for _, m := range resp.Metrics {
+			if !metadataMatches(metadataSearch, m.ApiName, m.UiName, m.Description, m.Category) {
+				continue
+			}
+			metricNames = append(metricNames, m.ApiName)
 			metrics = append(metrics, metricInfo{
 				APIName:     m.ApiName,
 				UIName:      m.UiName,
@@ -61,9 +82,20 @@ var metadataCmd = &cobra.Command{
 			})
 		}
 
+		if metadataNames {
+			return output.PrintJSON(map[string]any{
+				"dimensions": dimNames,
+				"metrics":    metricNames,
+			})
+		}
 		return output.PrintJSON(map[string]any{
 			"dimensions": dims,
 			"metrics":    metrics,
 		})
 	},
+}
+
+func init() {
+	metadataCmd.Flags().StringVar(&metadataSearch, "search", "", "Only entries that contain this text (API name, UI name, description, category; any case)")
+	metadataCmd.Flags().BoolVar(&metadataNames, "names", false, "Print only the API names")
 }

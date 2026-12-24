@@ -3,9 +3,9 @@ package commands
 import (
 	"context"
 
-	"github.com/nicolasacchi/ga-cli/internal/auth"
 	"github.com/nicolasacchi/ga-cli/internal/output"
 	"github.com/spf13/cobra"
+	analyticsadmin "google.golang.org/api/analyticsadmin/v1beta"
 )
 
 var accountsCmd = &cobra.Command{
@@ -18,12 +18,7 @@ var accountsListCmd = &cobra.Command{
 	Short: "List all GA4 account and property summaries",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		ctx := context.Background()
-		svc, err := auth.NewAnalyticsAdminService(ctx)
-		if err != nil {
-			return err
-		}
-
-		resp, err := svc.AccountSummaries.List().Do()
+		svc, err := newAdminService(ctx)
 		if err != nil {
 			return err
 		}
@@ -39,18 +34,24 @@ var accountsListCmd = &cobra.Command{
 		}
 
 		var result []accountSummary
-		for _, a := range resp.AccountSummaries {
-			as := accountSummary{
-				Account:     a.Account,
-				DisplayName: a.DisplayName,
+		err = svc.AccountSummaries.List().Pages(ctx, func(resp *analyticsadmin.GoogleAnalyticsAdminV1betaListAccountSummariesResponse) error {
+			for _, a := range resp.AccountSummaries {
+				as := accountSummary{
+					Account:     a.Account,
+					DisplayName: a.DisplayName,
+				}
+				for _, p := range a.PropertySummaries {
+					as.Properties = append(as.Properties, propertySummary{
+						Property:    p.Property,
+						DisplayName: p.DisplayName,
+					})
+				}
+				result = append(result, as)
 			}
-			for _, p := range a.PropertySummaries {
-				as.Properties = append(as.Properties, propertySummary{
-					Property:    p.Property,
-					DisplayName: p.DisplayName,
-				})
-			}
-			result = append(result, as)
+			return nil
+		})
+		if err != nil {
+			return err
 		}
 
 		return output.PrintJSON(result)
