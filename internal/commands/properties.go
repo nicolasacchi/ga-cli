@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/nicolasacchi/ga-cli/internal/auth"
 	"github.com/nicolasacchi/ga-cli/internal/output"
 	"github.com/spf13/cobra"
 )
@@ -20,7 +19,7 @@ var propertiesGetCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		ctx := context.Background()
-		svc, err := auth.NewAnalyticsAdminService(ctx)
+		svc, err := newAdminService(ctx)
 		if err != nil {
 			return err
 		}

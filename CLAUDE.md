@@ -39,7 +39,7 @@ ga-cli report run 123456789 --dimensions pagePath --metrics screenPageViews --li
 | `--end-date` | yesterday | YYYY-MM-DD |
 | `--dimensions` | (none) | Comma-separated (e.g., `date,country,pagePath`) |
 | `--metrics` | `sessions,activeUsers` | Comma-separated |
-| `--limit` | 100 | Max rows |
+| `--limit` | 100 | Max rows; 0 = all, in requests of up to 250,000 rows |
 | `--offset` | 0 | Row offset for pagination |
 
 ### realtime
@@ -53,15 +53,16 @@ ga-cli realtime 123456789 --dimensions country --metrics activeUsers --limit 10
 |------|---------|-------------|
 | `--dimensions` | (none) | Comma-separated |
 | `--metrics` | `activeUsers` | Comma-separated |
-| `--limit` | 100 | Max rows |
+| `--limit` | 100 | Max rows; 0 = all (up to 250,000, the API maximum) |
 
 ### metadata
 
 ```bash
-ga-cli metadata 123456789    # List all available dimensions and metrics for a property
+ga-cli metadata 123456789    # List all available dimensions and metrics for a property (long)
+ga-cli metadata 123456789 --search revenue --names    # Only matching entries, only API names
 ```
 
-Returns JSON with `dimensions` and `metrics` arrays, each containing `apiName`, `uiName`, `description`, `category`.
+Returns JSON with `dimensions` and `metrics` arrays, each containing `apiName`, `uiName`, `description`, `category`. `--search TEXT` keeps the entries that contain the text (any case) in one of these fields; `--names` prints arrays of API names instead of objects.
 
 ## Output Format
 
@@ -77,7 +78,9 @@ All commands output indented JSON to stdout. Reports and realtime return:
 }
 ```
 
-Rows are flattened objects — dimension and metric names become keys.
+Rows are flattened objects — dimension and metric names become keys. `row_count` is the total of the report; when fewer rows are printed, a stderr note says "showing N of M rows".
+
+Reports also carry `sampled` + `sampled_percent`, `thresholded`, `data_loss_from_other_row` (each with a stderr note) and `currency`, only when the API reports them. Realtime responses have no such metadata.
 
 Accounts list returns an array of account objects with nested `properties` arrays.
 

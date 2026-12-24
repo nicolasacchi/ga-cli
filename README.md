@@ -86,7 +86,9 @@ ga-cli realtime 123456789 --dimensions country --metrics activeUsers
 ### List available dimensions and metrics
 
 ```bash
-ga-cli metadata 123456789
+ga-cli metadata 123456789                          # everything, long
+ga-cli metadata 123456789 --search revenue         # entries that contain a text
+ga-cli metadata 123456789 --search item --names    # only the API names
 ```
 
 ## Output
@@ -102,6 +104,19 @@ All commands output JSON to stdout. Example report output:
   ]
 }
 ```
+
+`row_count` is the total number of rows of the report. When fewer are printed, a note on stderr says so; `--limit 0` reads all of them.
+
+A report also has these keys, only when they apply:
+
+| Key | Meaning |
+|-----|---------|
+| `sampled`, `sampled_percent` | GA4 sampled the data: the numbers are estimates from this share of the events |
+| `thresholded` | GA4 applied data thresholds: rows with few users may be missing |
+| `data_loss_from_other_row` | GA4 grouped some dimension values into an `(other)` row |
+| `currency` | Currency of the money metrics |
+
+The first three also print a note on stderr.
 
 ## License
 
